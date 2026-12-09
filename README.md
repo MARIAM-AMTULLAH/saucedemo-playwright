@@ -2,8 +2,8 @@
 
 Automated browser tests for the demo shop https://www.saucedemo.com/ using **Playwright**, with a **GitHub Actions** pipeline that publishes the HTML test report to **GitHub Pages** only when the `main` branch passes.
 
-- **Repository:** `<PASTE REPO URL>`
-- **Report website:** `<PASTE GITHUB PAGES URL>`
+- **Repository:** https://github.com/MARIAM-AMTULLAH/saucedemo-playwright
+- **Report website:** https://mariam-amtullah.github.io/saucedemo-playwright/
 
 ## Tools
 
@@ -19,7 +19,7 @@ Automated browser tests for the demo shop https://www.saucedemo.com/ using **Pla
 Requirements: Node.js 20 or newer and Git.
 
 ```bash
-git clone <PASTE REPO URL>
+git clone https://github.com/MARIAM-AMTULLAH/saucedemo-playwright.git
 cd saucedemo-playwright
 npm ci                              # install exact versions from package-lock.json
 npx playwright install chromium     # install the browser
@@ -86,7 +86,7 @@ push to main          ->  test job  ->  deploy job (only if tests passed)
 | Item | Link | Commit ID |
 |---|---|---|
 | Pull-request run | `<PASTE>` | `<PASTE>` |
-| Baseline main run (passing) | `<PASTE>` | `<PASTE>` |
+| Baseline main run (passing) | https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48332581714 | `07d36825c1b1f489104cf4e6051809447fb543e2` |
 | Failed main run (deliberate bug) | `<PASTE>` | `<PASTE>` |
 | Restored main run (passing) | `<PASTE>` | `<PASTE>` |
 | Report URL | `<PASTE>` | |
