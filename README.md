@@ -95,12 +95,11 @@ Screenshots in the `screenshots/` folder:
 
 | File | Shows |
 |---|---|
-| `01-baseline-site.png` | Report site showing baseline commit `07d3682` |
-| `02-failed-assertion.png` | Failed run: TC01 failed, 1 failed / 14 passed |
-| `03-deploy-skipped.png` | Failed run summary: test failed, deploy skipped |
-| `04-site-still-baseline.png` | Site still showing `07d3682` after the failed run |
-| `05-restored-run.png` | Restored run: test and deploy passed |
-| `06-site-updated.png` | Site showing the new commit `aebfb52` |
+| `02-failed-assertion.png` | Failed run `f75ce6a`: TC01 failed, 1 failed / 14 passed, step exits with code 1 |
+| `03-workflow-runs.png` | Actions history: baseline `07d3682` green, PR #1 green, deliberate failure `f75ce6a` red, restored `aebfb52` green |
+| `06-site-updated.png` | Report site showing the restored commit `aebfb5272d97d44ee4bec6d1975df54cf3082a4b` |
+
+The skipped deploy job can be seen on the failed run page: https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48334049365
 
 ## What failed and why the old report stayed online
 
