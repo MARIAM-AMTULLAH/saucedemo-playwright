@@ -27,5 +27,6 @@ test('TC13 - Continue Shopping returns to inventory and keeps the cart item', as
 
   // The product is still in the cart on return
   await openCart(page);
+  await expect(page.getByTestId('inventory-item-name')).toHaveCount(1);
   await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
 });

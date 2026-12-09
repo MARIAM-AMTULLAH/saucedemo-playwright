@@ -32,6 +32,8 @@ async function addToCart(page, product) {
 // Opens the cart page using the cart icon.
 async function openCart(page) {
   await page.getByTestId('shopping-cart-link').click();
+  // Wait until the cart page is really rendered (not just the URL change)
+  await page.locator('.cart_list').waitFor({ state: 'visible' });
 }
 
 // Returns the inventory card (one product tile) for a product name.

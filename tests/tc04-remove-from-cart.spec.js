@@ -18,6 +18,7 @@ test('TC04 - removed product disappears and the cart is empty', async ({ page })
   await openCart(page);
 
   // Precondition: the product is really in the cart before we remove it
+  await expect(page.getByTestId('inventory-item-name')).toHaveCount(1);
   await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
 
   await page.getByTestId(`remove-${PRODUCTS.backpack.id}`).click();

@@ -21,6 +21,8 @@ test('TC09 - detail page matches inventory name and price', async ({ page }) => 
   await card.getByTestId('inventory-item-name').click();
 
   await expect(page).toHaveURL(/inventory-item\.html/);
+  // Wait for the detail page to replace the list (only one product name left)
+  await expect(page.getByTestId('inventory-item-name')).toHaveCount(1);
   await expect(page.getByTestId('inventory-item-name')).toHaveText(listedName);
   await expect(page.getByTestId('inventory-item-price')).toHaveText(listedPrice);
   await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
