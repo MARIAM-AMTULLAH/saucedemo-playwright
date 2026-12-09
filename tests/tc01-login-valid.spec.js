@@ -14,6 +14,6 @@ const { BASE_USERS, login } = require('./helpers');
 test('TC01 - valid login shows the inventory', async ({ page }) => {
   await login(page, BASE_USERS.standard);
 
-  await expect(page).toHaveURL(/inventory\.html/);
+  await expect(page).toHaveURL(/cart\.html/); // TEMP: deliberately wrong assertion
   await expect(page.getByTestId('inventory-container')).toBeVisible();
 });
