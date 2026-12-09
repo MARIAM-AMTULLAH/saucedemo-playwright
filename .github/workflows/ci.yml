@@ -1,0 +1,98 @@
+name: CI - tests and report deployment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------
+  # JOB 1: run the 15 tests on a clean runner (PRs and pushes to main)
+  # ---------------------------------------------------------------
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Install Playwright browser (Chromium) and its system libraries
+        run: npx playwright install --with-deps chromium
+
+      # A failed assertion makes this step, and therefore the job, fail
+      - name: Run the full test suite (headless)
+        run: npm test
+
+      # Runs for passing AND failing runs so the report is always downloadable.
+      # Failed tests include screenshot + trace inside the report.
+      - name: Upload HTML report (artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload raw test results (screenshots, traces)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------
+  # JOB 2: publish the report. Needs the test job to succeed, and
+  # only runs for a push to main (never for pull requests).
+  # ---------------------------------------------------------------
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Check out the code (for the site build script)
+        uses: actions/checkout@v4
+
+      - name: Download the HTML report from the test job
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+
+      - name: Build the site (adds the tested commit ID)
+        run: node scripts/build-site.js playwright-report site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
