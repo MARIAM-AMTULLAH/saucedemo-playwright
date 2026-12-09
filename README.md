@@ -2,8 +2,8 @@
 
 Automated browser tests for the demo shop https://www.saucedemo.com/ using **Playwright**, with a **GitHub Actions** pipeline that publishes the HTML test report to **GitHub Pages** only when the `main` branch passes.
 
-- **Repository:** `<PASTE REPO URL>`
-- **Report website:** `<PASTE GITHUB PAGES URL>`
+- **Repository:** https://github.com/MARIAM-AMTULLAH/saucedemo-playwright
+- **Report website:** https://mariam-amtullah.github.io/saucedemo-playwright/
 
 ## Tools
 
@@ -19,7 +19,7 @@ Automated browser tests for the demo shop https://www.saucedemo.com/ using **Pla
 Requirements: Node.js 20 or newer and Git.
 
 ```bash
-git clone <PASTE REPO URL>
+git clone https://github.com/MARIAM-AMTULLAH/saucedemo-playwright.git
 cd saucedemo-playwright
 npm ci                              # install exact versions from package-lock.json
 npx playwright install chromium     # install the browser
@@ -85,14 +85,25 @@ push to main          ->  test job  ->  deploy job (only if tests passed)
 
 | Item | Link | Commit ID |
 |---|---|---|
-| Pull-request run | `<PASTE>` | `<PASTE>` |
-| Baseline main run (passing) | `<PASTE>` | `<PASTE>` |
-| Failed main run (deliberate bug) | `<PASTE>` | `<PASTE>` |
-| Restored main run (passing) | `<PASTE>` | `<PASTE>` |
-| Report URL | `<PASTE>` | |
+| Pull-request run ([PR #1](https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/pull/1)) | https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48334038107 | `7fb9f8f` (branch `pr-demo`) |
+| Baseline main run (passing) | https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48332581714 | `07d36825c1b1f489104cf4e6051809447fb543e2` |
+| Failed main run (deliberate bug) | https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48334049365 | `f75ce6a770629e2f29b796c91584aa308874caca` |
+| Restored main run (passing) | https://github.com/MARIAM-AMTULLAH/saucedemo-playwright/actions/runs/48335663074 | `aebfb5272d97d44ee4bec6d1975df54cf3082a4b` |
+| Report URL | https://mariam-amtullah.github.io/saucedemo-playwright/ | |
 
-Screenshots are in the `screenshots/` folder: baseline site, failed assertion, skipped deploy, site still showing the baseline commit ID, restored passing run, updated commit ID.
+Screenshots in the `screenshots/` folder:
+
+| File | Shows |
+|---|---|
+| `01-baseline-site.png` | Report site showing baseline commit `07d3682` |
+| `02-failed-assertion.png` | Failed run: TC01 failed, 1 failed / 14 passed |
+| `03-deploy-skipped.png` | Failed run summary: test failed, deploy skipped |
+| `04-site-still-baseline.png` | Site still showing `07d3682` after the failed run |
+| `05-restored-run.png` | Restored run: test and deploy passed |
+| `06-site-updated.png` | Site showing the new commit `aebfb52` |
 
 ## What failed and why the old report stayed online
 
-`<WRITE 2-3 SENTENCES. Example:>` I changed the assertion in TC01 so it expected the URL to contain `cart.html` after login, which is wrong, so TC01 failed in the failed main run. Because the deploy job has `needs: test`, GitHub skipped it when the test job failed, so nothing was published. The site kept showing the baseline commit ID `<BASELINE SHA>` until the restored commit passed and deployed.
+In commit `f75ce6a` I changed TC01 to expect the URL to contain `cart.html` after a valid login, but the site correctly opens `inventory.html`, so the assertion failed (`Expected pattern: /cart\.html/`, `Received: .../inventory.html`) and the test job failed with 1 failed, 14 passed. Because the deploy job has `needs: test`, GitHub skipped it, so nothing new was published and the website kept showing the baseline commit `07d3682`. After restoring the assertion in commit `aebfb52`, all 15 tests passed, the deploy job ran, and the site now shows `aebfb52`.
+
+Note: the final README-only commit uses `[skip ci]`, so it does not change the deployed site.
