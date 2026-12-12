@@ -8,12 +8,12 @@
                    3. Click Login
   Expected result: The inventory (product list) is visible
 */
-const { test, expect } = require('@playwright/test');
-const { BASE_USERS, login } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { USERS } = require('../utils/testData');
 
-test('TC01 - valid login shows the inventory', async ({ page }) => {
-  await login(page, BASE_USERS.standard);
+test('TC01 - valid login shows the inventory', async ({ page, loginPage, inventoryPage }) => {
+  await loginPage.login(USERS.standard);
 
   await expect(page).toHaveURL(/inventory\.html/);
-  await expect(page.getByTestId('inventory-container')).toBeVisible();
+  await expect(inventoryPage.container).toBeVisible();
 });

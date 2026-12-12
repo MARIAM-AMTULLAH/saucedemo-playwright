@@ -8,17 +8,17 @@
                    3. Click Login
   Expected result: An error message appears and the user stays on the login page
 */
-const { test, expect } = require('@playwright/test');
-const { BASE_USERS, login } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { USERS } = require('../utils/testData');
 
-test('TC02 - invalid password shows an error and stays on login', async ({ page }) => {
-  await login(page, { username: BASE_USERS.standard.username, password: 'wrong_password' });
+test('TC02 - invalid password shows an error and stays on login', async ({ page, loginPage, inventoryPage }) => {
+  await loginPage.login({ username: USERS.standard.username, password: 'wrong_password' });
 
-  await expect(page.getByTestId('error')).toBeVisible();
-  await expect(page.getByTestId('error')).toContainText('do not match any user');
+  await expect(loginPage.error).toBeVisible();
+  await expect(loginPage.error).toContainText('do not match any user');
 
   // Still on the login page: URL unchanged and login button still there
   await expect(page).not.toHaveURL(/inventory\.html/);
-  await expect(page.getByTestId('login-button')).toBeVisible();
-  await expect(page.getByTestId('inventory-container')).toHaveCount(0);
+  await expect(loginPage.loginButton).toBeVisible();
+  await expect(inventoryPage.container).toHaveCount(0);
 });

@@ -8,20 +8,19 @@
                    3. Open the cart
   Expected result: The badge shows two and both selected names appear in the cart
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { PRODUCTS } = require('../utils/testData');
 
-test('TC12 - two products: badge shows 2 and both are in the cart', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await addToCart(page, PRODUCTS.bikeLight);
+test('TC12 - two products: badge shows 2 and both are in the cart', async ({ page, loggedIn, cartPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.addToCart(PRODUCTS.bikeLight);
 
-  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('2');
+  await expect(loggedIn.cartBadge).toHaveText('2');
 
-  await openCart(page);
+  await loggedIn.openCart();
   await expect(page).toHaveURL(/cart\.html/);
-  await expect(page.getByTestId('inventory-item')).toHaveCount(2);
+  await expect(cartPage.items).toHaveCount(2);
 
-  const names = await page.getByTestId('inventory-item-name').allInnerTexts();
+  const names = await cartPage.itemNames.allInnerTexts();
   expect([...names].sort()).toEqual([PRODUCTS.backpack.name, PRODUCTS.bikeLight.name].sort());
 });

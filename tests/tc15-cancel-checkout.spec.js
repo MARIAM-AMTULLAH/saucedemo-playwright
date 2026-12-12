@@ -8,19 +8,18 @@
                    3. On the customer information page click Cancel
   Expected result: The cart reopens with the selected product still present
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { PRODUCTS } = require('../utils/testData');
 
-test('TC15 - cancelling checkout returns to the cart with the item', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await openCart(page);
-  await page.getByTestId('checkout').click();
+test('TC15 - cancelling checkout returns to the cart with the item', async ({ page, loggedIn, cartPage, checkoutPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.openCart();
+  await cartPage.checkout();
   await expect(page).toHaveURL(/checkout-step-one\.html/);
 
-  await page.getByTestId('cancel').click();
+  await checkoutPage.cancel();
 
   await expect(page).toHaveURL(/cart\.html/);
-  await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
-  await expect(page.getByTestId('inventory-item')).toHaveCount(1);
+  await expect(cartPage.itemNames).toHaveText(PRODUCTS.backpack.name);
+  await expect(cartPage.items).toHaveCount(1);
 });

@@ -8,16 +8,15 @@
                    3. Click the cart icon
   Expected result: The cart contains that product and shows quantity one
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { PRODUCTS } = require('../utils/testData');
 
-test('TC03 - added product appears in the cart with quantity 1', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await openCart(page);
+test('TC03 - added product appears in the cart with quantity 1', async ({ page, loggedIn, cartPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.openCart();
 
   await expect(page).toHaveURL(/cart\.html/);
-  await expect(page.getByTestId('inventory-item')).toHaveCount(1);
-  await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
-  await expect(page.getByTestId('item-quantity')).toHaveText('1');
+  await expect(cartPage.items).toHaveCount(1);
+  await expect(cartPage.itemNames).toHaveText(PRODUCTS.backpack.name);
+  await expect(cartPage.quantities).toHaveText('1');
 });

@@ -8,18 +8,18 @@
                    3. Click Login
   Expected result: The error identifies a locked account and the login form stays visible
 */
-const { test, expect } = require('@playwright/test');
-const { BASE_USERS, login } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { USERS } = require('../utils/testData');
 
-test('TC07 - locked-out user sees a locked-account error', async ({ page }) => {
-  await login(page, BASE_USERS.locked);
+test('TC07 - locked-out user sees a locked-account error', async ({ page, loginPage }) => {
+  await loginPage.login(USERS.locked);
 
-  await expect(page.getByTestId('error')).toBeVisible();
-  await expect(page.getByTestId('error')).toContainText('locked out');
+  await expect(loginPage.error).toBeVisible();
+  await expect(loginPage.error).toContainText('locked out');
 
   // Login form is still shown
-  await expect(page.getByTestId('username')).toBeVisible();
-  await expect(page.getByTestId('password')).toBeVisible();
-  await expect(page.getByTestId('login-button')).toBeVisible();
+  await expect(loginPage.username).toBeVisible();
+  await expect(loginPage.password).toBeVisible();
+  await expect(loginPage.loginButton).toBeVisible();
   await expect(page).not.toHaveURL(/inventory\.html/);
 });
