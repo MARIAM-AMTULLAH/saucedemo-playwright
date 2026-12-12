@@ -8,17 +8,14 @@
                    3. Click Logout
   Expected result: The login form reappears
 */
-const { test, expect } = require('@playwright/test');
-const { login } = require('./helpers');
+const { test, expect } = require('./fixtures');
 
-test('TC08 - logout returns to the login form', async ({ page }) => {
-  await login(page);
-  await expect(page.getByTestId('inventory-container')).toBeVisible();
+test('TC08 - logout returns to the login form', async ({ page, loggedIn, loginPage }) => {
+  await expect(loggedIn.container).toBeVisible();
 
-  await page.locator('#react-burger-menu-btn').click();
-  await page.getByTestId('logout-sidebar-link').click();
+  await loggedIn.logout();
 
-  await expect(page.getByTestId('login-button')).toBeVisible();
-  await expect(page.getByTestId('username')).toBeVisible();
+  await expect(loginPage.loginButton).toBeVisible();
+  await expect(loginPage.username).toBeVisible();
   await expect(page).not.toHaveURL(/inventory\.html/);
 });

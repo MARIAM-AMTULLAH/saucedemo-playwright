@@ -9,21 +9,20 @@
                    4. Click Finish on the overview page
   Expected result: The order confirmation appears
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, fillCheckoutInfo, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { CUSTOMER, PRODUCTS } = require('../utils/testData');
 
-test('TC06 - valid checkout shows the order confirmation', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await openCart(page);
-  await page.getByTestId('checkout').click();
+test('TC06 - valid checkout shows the order confirmation', async ({ page, loggedIn, cartPage, checkoutPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.openCart();
+  await cartPage.checkout();
 
-  await fillCheckoutInfo(page);
-  await page.getByTestId('continue').click();
+  await checkoutPage.fillInfo(CUSTOMER);
+  await checkoutPage.continue();
   await expect(page).toHaveURL(/checkout-step-two\.html/);
 
-  await page.getByTestId('finish').click();
+  await checkoutPage.finish();
 
   await expect(page).toHaveURL(/checkout-complete\.html/);
-  await expect(page.getByTestId('complete-header')).toHaveText('Thank you for your order!');
+  await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
 });

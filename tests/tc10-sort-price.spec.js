@@ -8,25 +8,19 @@
                    3. Read every displayed price
   Expected result: The displayed prices are in ascending numeric order across the full list
 */
-const { test, expect } = require('@playwright/test');
-const { login, toCents } = require('./helpers');
+const { test, expect } = require('./fixtures');
 
-test('TC10 - price sort low to high is ascending for the full list', async ({ page }) => {
-  await login(page);
-  await expect(page.getByTestId('inventory-item')).toHaveCount(6);
+test('TC10 - price sort low to high is ascending for the full list', async ({ loggedIn }) => {
+  await expect(loggedIn.items).toHaveCount(6);
 
-  await page.getByTestId('product-sort-container').selectOption('lohi');
+  await loggedIn.sortBy('lohi');
 
-  const readPrices = async () => {
-    const texts = await page.getByTestId('inventory-item-price').allInnerTexts();
-    return texts.map(toCents);
-  };
   const isAscending = (list) => list.every((value, i) => i === 0 || list[i - 1] <= value);
 
   // Poll until the list re-renders in ascending order (no fixed sleeps)
-  await expect.poll(async () => isAscending(await readPrices())).toBe(true);
+  await expect.poll(async () => isAscending(await loggedIn.readPrices())).toBe(true);
 
-  const prices = await readPrices();
+  const prices = await loggedIn.readPrices();
   expect(prices).toHaveLength(6);
   expect(prices).toEqual([...prices].sort((a, b) => a - b));
 });

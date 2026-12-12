@@ -9,24 +9,23 @@
                    4. Open the cart again
   Expected result: The inventory reopens and the selected product is still in the cart on return
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { PRODUCTS } = require('../utils/testData');
 
-test('TC13 - Continue Shopping returns to inventory and keeps the cart item', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await openCart(page);
+test('TC13 - Continue Shopping returns to inventory and keeps the cart item', async ({ page, loggedIn, cartPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.openCart();
   await expect(page).toHaveURL(/cart\.html/);
 
-  await page.getByTestId('continue-shopping').click();
+  await cartPage.continueShopping();
 
   await expect(page).toHaveURL(/inventory\.html/);
-  await expect(page.getByTestId('inventory-container')).toBeVisible();
-  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
-  await expect(page.getByTestId(`remove-${PRODUCTS.backpack.id}`)).toBeVisible();
+  await expect(loggedIn.container).toBeVisible();
+  await expect(loggedIn.cartBadge).toHaveText('1');
+  await expect(loggedIn.removeButton(PRODUCTS.backpack)).toBeVisible();
 
   // The product is still in the cart on return
-  await openCart(page);
-  await expect(page.getByTestId('inventory-item-name')).toHaveCount(1);
-  await expect(page.getByTestId('inventory-item-name')).toHaveText(PRODUCTS.backpack.name);
+  await loggedIn.openCart();
+  await expect(cartPage.itemNames).toHaveCount(1);
+  await expect(cartPage.itemNames).toHaveText(PRODUCTS.backpack.name);
 });

@@ -1,16 +1,26 @@
 {
   "name": "saucedemo-playwright",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "End-to-end UI test automation for SauceDemo with Playwright, Page Object Model and a GitHub Actions CI/CD pipeline",
   "scripts": {
-  "test": "playwright test",
-  "report": "playwright show-report"
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
   },
-  "keywords": [],
+  "keywords": [
+    "playwright",
+    "test-automation",
+    "e2e-testing",
+    "page-object-model",
+    "qa",
+    "github-actions",
+    "ci-cd"
+  ],
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11"
-  }
+  },
+  "author": "Mariam Amtullah"
 }

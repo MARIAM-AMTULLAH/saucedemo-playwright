@@ -9,21 +9,20 @@
                    4. Click Continue
   Expected result: A validation message appears and checkout cannot advance
 */
-const { test, expect } = require('@playwright/test');
-const { login, addToCart, openCart, fillCheckoutInfo, CUSTOMER, PRODUCTS } = require('./helpers');
+const { test, expect } = require('./fixtures');
+const { CUSTOMER, PRODUCTS } = require('../utils/testData');
 
-test('TC05 - missing first name shows validation and blocks checkout', async ({ page }) => {
-  await login(page);
-  await addToCart(page, PRODUCTS.backpack);
-  await openCart(page);
-  await page.getByTestId('checkout').click();
+test('TC05 - missing first name shows validation and blocks checkout', async ({ page, loggedIn, cartPage, checkoutPage }) => {
+  await loggedIn.addToCart(PRODUCTS.backpack);
+  await loggedIn.openCart();
+  await cartPage.checkout();
   await expect(page).toHaveURL(/checkout-step-one\.html/);
 
-  await fillCheckoutInfo(page, { ...CUSTOMER, firstName: '' });
-  await page.getByTestId('continue').click();
+  await checkoutPage.fillInfo({ ...CUSTOMER, firstName: '' });
+  await checkoutPage.continue();
 
-  await expect(page.getByTestId('error')).toBeVisible();
-  await expect(page.getByTestId('error')).toContainText('First Name is required');
+  await expect(checkoutPage.error).toBeVisible();
+  await expect(checkoutPage.error).toContainText('First Name is required');
 
   // Checkout did not advance
   await expect(page).toHaveURL(/checkout-step-one\.html/);
